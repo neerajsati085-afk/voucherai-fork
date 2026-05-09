@@ -1,0 +1,29 @@
+{
+  "overview": "VoucherAI is India's premier AI-powered accounting and voucher management platform built for businesses, CA firms, and SMEs. It combines intelligent OCR bill scanning, automated voucher creation, GST compliance tools, and an AI accounting assistant with a stunning modern fintech interface — dark mode, glassmorphism cards, and real-time analytics.",
+  "features": [
+    "Premium analytics dashboard with KPI cards, cash flow charts, and P&L trends",
+    "Complete voucher management for all 8 types (Sales, Purchase, Journal, Payment, Receipt, etc.)",
+    "AI-powered OCR bill scanner using OpenAI Vision for instant invoice data extraction",
+    "Expense proof vault for secure document storage, tagging, and audit-ready records",
+    "AI Accounting Assistant chatbot for natural language queries and GST guidance",
+    "GST compliance module with GSTR-1, GSTR-3B summaries and mismatch alerts",
+    "Financial reports (Ledger, Day Book, Trial Balance, P&L, Outstanding) with CSV export",
+    "Role-based access control (Admin, Accountant, Operator, Auditor, Branch Manager)",
+    "Tally integration UI for connection configuration and XML import",
+    "Dark/light mode with glassmorphism design and premium fintech aesthetics"
+  ],
+  "category": "finance-accounting",
+  "tags": [
+    "accounting",
+    "gst",
+    "india",
+    "fintech",
+    "vouchers",
+    "ocr",
+    "ai",
+    "tally",
+    "invoicing",
+    "reports"
+  ],
+  "last_updated": "2026-05-09T05:26:44.152Z"
+}

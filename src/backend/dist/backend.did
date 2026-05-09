@@ -1,0 +1,267 @@
+type VoucherType = 
+ variant {
+   Contra;
+   CreditNote;
+   DebitNote;
+   Journal;
+   Payment;
+   Purchase;
+   Receipt;
+   Sales;
+ };
+type VoucherStatus = 
+ variant {
+   Cancelled;
+   Draft;
+   Posted;
+ };
+type Voucher = 
+ record {
+   amount: float64;
+   attachmentIds: vec text;
+   createdAt: Timestamp;
+   createdBy: principal;
+   date: Timestamp;
+   gst: opt GSTBreakdown;
+   hsnCode: opt text;
+   id: text;
+   invoiceNumber: opt text;
+   ledgerAccount: text;
+   narration: text;
+   partyGstin: opt text;
+   partyName: text;
+   status: VoucherStatus;
+   updatedAt: Timestamp;
+   voucherNumber: text;
+   voucherType: VoucherType;
+ };
+type UserRole = 
+ variant {
+   Accountant;
+   Admin;
+   Auditor;
+   BranchManager;
+   DataEntry;
+ };
+type Timestamp = int;
+type TallyConfig = 
+ record {
+   companyName: text;
+   isConnected: bool;
+   lastSyncAt: opt Timestamp;
+   port: nat;
+   serverUrl: text;
+   totalSynced: nat;
+ };
+type MonthlyPL = 
+ record {
+   expenses: float64;
+   income: float64;
+   month: text;
+   profit: float64;
+ };
+type LedgerEntry = 
+ record {
+   account: text;
+   balance: float64;
+   credit: float64;
+   date: Timestamp;
+   debit: float64;
+   description: text;
+   voucherId: text;
+ };
+type HSNSummary = 
+ record {
+   cgst: float64;
+   description: text;
+   hsnCode: text;
+   igst: float64;
+   quantity: float64;
+   sgst: float64;
+   unit: text;
+   value: float64;
+ };
+type GSTReport = 
+ record {
+   inputTaxCredit: float64;
+   netTaxPayable: float64;
+   period: text;
+   totalCgst: float64;
+   totalIgst: float64;
+   totalOutwardSupply: float64;
+   totalSgst: float64;
+   totalTax: float64;
+   totalTaxableValue: float64;
+ };
+type GSTMismatchSeverity = 
+ variant {
+   High;
+   Low;
+   Medium;
+ };
+type GSTMismatch = 
+ record {
+   description: text;
+   detectedAt: Timestamp;
+   id: text;
+   severity: GSTMismatchSeverity;
+   voucherId: text;
+ };
+type GSTBreakdown = 
+ record {
+   cgstAmount: float64;
+   cgstRate: float64;
+   igstAmount: float64;
+   igstRate: float64;
+   sgstAmount: float64;
+   sgstRate: float64;
+   totalGst: float64;
+ };
+type ExtractedInvoiceData = 
+ record {
+   cgst: opt float64;
+   confidence: float64;
+   gstin: opt text;
+   hsnCode: opt text;
+   igst: opt float64;
+   invoiceDate: opt text;
+   invoiceNumber: opt text;
+   partyName: opt text;
+   sgst: opt float64;
+   taxableAmount: opt float64;
+   totalAmount: opt float64;
+ };
+type Document = 
+ record {
+   extractedData: opt ExtractedInvoiceData;
+   fileName: text;
+   fileUrl: text;
+   gstin: opt text;
+   id: text;
+   invoiceNumber: opt text;
+   linkedVoucherIds: vec text;
+   mimeType: text;
+   tags: vec text;
+   uploadedAt: Timestamp;
+   uploadedBy: principal;
+   vendorName: opt text;
+ };
+type DashboardStats = 
+ record {
+   gstPayable: float64;
+   gstReceivable: float64;
+   monthlyPL: vec MonthlyPL;
+   outstandingInvoices: float64;
+   pendingPayments: float64;
+   totalExpenses: float64;
+   totalPurchases: float64;
+   totalSales: float64;
+ };
+type CreateVoucherRequest = 
+ record {
+   amount: float64;
+   attachmentIds: vec text;
+   date: Timestamp;
+   gst: opt GSTBreakdown;
+   hsnCode: opt text;
+   invoiceNumber: opt text;
+   ledgerAccount: text;
+   narration: text;
+   partyGstin: opt text;
+   partyName: text;
+   voucherType: VoucherType;
+ };
+type CashFlowPoint = 
+ record {
+   amount: float64;
+   balance: float64;
+   date: Timestamp;
+ };
+type AppUser = 
+ record {
+   addedAt: Timestamp;
+   email: opt text;
+   isActive: bool;
+   lastLogin: opt Timestamp;
+   name: text;
+   "principal": principal;
+   role: UserRole;
+ };
+type AlertType = 
+ variant {
+   Duplicate;
+   FraudDetected;
+   GSTMismatch;
+   MissingVoucher;
+   UnusualTransaction;
+ };
+type AlertSeverity = 
+ variant {
+   Critical;
+   Info;
+   Warning;
+ };
+type AIAlert = 
+ record {
+   alertType: AlertType;
+   createdAt: Timestamp;
+   id: text;
+   isRead: bool;
+   message: text;
+   severity: AlertSeverity;
+   voucherId: opt text;
+ };
+service : {
+  addUser: ("principal": principal, role: UserRole, name: text, email:
+   opt text) -> (AppUser);
+  copyVoucher: (id: text) -> (variant {
+                                err: text;
+                                ok: Voucher;
+                              });
+  createVoucher: (req: CreateVoucherRequest) ->
+   (variant {
+      err: text;
+      ok: Voucher;
+    });
+  deleteVoucher: (id: text) -> (variant {
+                                  err: text;
+                                  ok: bool;
+                                });
+  getAIAlerts: () -> (vec AIAlert) query;
+  getCashFlow: (days: nat) -> (vec CashFlowPoint) query;
+  getDashboardStats: () -> (DashboardStats) query;
+  getDocuments: (search: opt text, fromDate: opt int, toDate: opt int) ->
+   (vec Document) query;
+  getGSTMismatches: () -> (vec GSTMismatch) query;
+  getGSTReport: (period: text) -> (GSTReport) query;
+  getHSNSummary: (period: text) -> (vec HSNSummary) query;
+  getLedgerReport: (account: text, fromDate: int, toDate: int) ->
+   (vec LedgerEntry) query;
+  getTallyConfig: () -> (opt TallyConfig) query;
+  getTrialBalance: (fromDate: int, toDate: int) ->
+   (vec record {
+          text;
+          float64;
+          float64;
+        }) query;
+  getUsers: () -> (vec AppUser) query;
+  getVoucher: (id: text) -> (opt Voucher) query;
+  getVouchers: (voucherType: opt VoucherType, status: opt VoucherStatus,
+   fromDate: opt int, toDate: opt int) -> (vec Voucher) query;
+  importTallyVouchers: (xmlData: text) -> (variant {
+                                             err: text;
+                                             ok: nat;
+                                           });
+  linkDocumentToVoucher: (docId: text, voucherId: text) -> (bool);
+  markAlertRead: (id: text) -> (bool);
+  saveTallyConfig: (config: TallyConfig) -> (bool);
+  tagDocument: (docId: text, tags: vec text) -> (bool);
+  updateUserRole: ("principal": principal, role: UserRole) -> (bool);
+  updateVoucher: (id: text, req: CreateVoucherRequest) ->
+   (variant {
+      err: text;
+      ok: Voucher;
+    });
+  uploadDocument: (fileName: text, mimeType: text, fileUrl: text) ->
+   (Document);
+}

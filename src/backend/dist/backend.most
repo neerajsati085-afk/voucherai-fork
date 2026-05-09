@@ -1,0 +1,150 @@
+// Version: 1.0.0
+type AIAlert__376865148 =
+  {
+    alertType : AlertType__854697038;
+    createdAt : Timestamp__301639476;
+    id : Text;
+    isRead : Bool;
+    message : Text;
+    severity : AlertSeverity__24276209;
+    voucherId : ?Text
+  };
+type AlertSeverity__24276209 = {#Critical; #Info; #Warning};
+type AlertType__854697038 =
+  {
+    #Duplicate;
+    #FraudDetected;
+    #GSTMismatch;
+    #MissingVoucher;
+    #UnusualTransaction
+  };
+type AppUser__728274036 =
+  {
+    addedAt : Timestamp__301639476;
+    email : ?Text;
+    isActive : Bool;
+    lastLogin : ?Timestamp__301639476;
+    name : Text;
+    principal : Principal;
+    role : UserRole__173557460
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Document__300401429 =
+  {
+    extractedData : ?ExtractedInvoiceData__131731010;
+    fileName : Text;
+    fileUrl : Text;
+    gstin : ?Text;
+    id : Text;
+    invoiceNumber : ?Text;
+    linkedVoucherIds : [Text];
+    mimeType : Text;
+    tags : [Text];
+    uploadedAt : Timestamp__301639476;
+    uploadedBy : Principal;
+    vendorName : ?Text
+  };
+type ExtractedInvoiceData__131731010 =
+  {
+    cgst : ?Float;
+    confidence : Float;
+    gstin : ?Text;
+    hsnCode : ?Text;
+    igst : ?Float;
+    invoiceDate : ?Text;
+    invoiceNumber : ?Text;
+    partyName : ?Text;
+    sgst : ?Float;
+    taxableAmount : ?Float;
+    totalAmount : ?Float
+  };
+type GSTBreakdown__364058901 =
+  {
+    cgstAmount : Float;
+    cgstRate : Float;
+    igstAmount : Float;
+    igstRate : Float;
+    sgstAmount : Float;
+    sgstRate : Float;
+    totalGst : Float
+  };
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type TallyConfig__773412772 =
+  {
+    companyName : Text;
+    isConnected : Bool;
+    lastSyncAt : ?Timestamp__301639476;
+    port : Nat;
+    serverUrl : Text;
+    totalSynced : Nat
+  };
+type Timestamp__301639476 = Int;
+type UserRole__173557460 =
+  {#Accountant; #Admin; #Auditor; #BranchManager; #DataEntry};
+type VoucherStatus__926102932 = {#Cancelled; #Draft; #Posted};
+type VoucherType__54682991 =
+  {
+    #Contra;
+    #CreditNote;
+    #DebitNote;
+    #Journal;
+    #Payment;
+    #Purchase;
+    #Receipt;
+    #Sales
+  };
+type Voucher__909745968 =
+  {
+    amount : Float;
+    attachmentIds : [Text];
+    createdAt : Timestamp__301639476;
+    createdBy : Principal;
+    date : Timestamp__301639476;
+    gst : ?GSTBreakdown__364058901;
+    hsnCode : ?Text;
+    id : Text;
+    invoiceNumber : ?Text;
+    ledgerAccount : Text;
+    narration : Text;
+    partyGstin : ?Text;
+    partyName : Text;
+    status : VoucherStatus__926102932;
+    updatedAt : Timestamp__301639476;
+    voucherNumber : Text;
+    voucherType : VoucherType__54682991
+  };
+actor {
+  stable _state :
+    {
+      alerts : Map__605269027<Text, AIAlert__376865148>;
+      counters :
+        {
+          var alertCount : Nat;
+          var cnCount : Nat;
+          var conCount : Nat;
+          var dnCount : Nat;
+          var docCount : Nat;
+          var jrnCount : Nat;
+          var payCount : Nat;
+          var purCount : Nat;
+          var recCount : Nat;
+          var salCount : Nat;
+          var seeded : Bool
+        };
+      documents : Map__605269027<Text, Document__300401429>;
+      tallyConfig : {var value : ?TallyConfig__773412772};
+      users : Map__605269027<Text, AppUser__728274036>;
+      vouchers : Map__605269027<Text, Voucher__909745968>
+    }
+};
